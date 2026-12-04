@@ -1,0 +1,89 @@
+﻿@model T2CAMPOSCRUZJHOSEPANTONY.Models.Dtos.PaginacionDto<T2CAMPOSCRUZJHOSEPANTONY.Models.Entities.PasajeEntity>
+
+@{
+    ViewData["Title"] = "Listado de Pasajes";
+}
+
+<div class="container-fluid mt-4 px-4">
+    <h1 class="display-5 fw-bold mb-1">Listado de Pasajes</h1>
+    <p class="text-muted fs-5 mb-4">Gestión de pasajes del aeropuerto</p>
+
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Mensaje"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID Pasaje</th>
+                    <th>Fecha Compra</th>
+                    <th class="text-end">Precio Pagado</th>
+                    <th class="text-center">Estado</th>
+                    <th>ID Pasajero</th>
+                    <th>Pasajero</th>
+                    <th>ID Vuelo</th>
+                    <th>Ruta</th>
+                    <th>Aerolínea</th>
+                    <th>Fecha Salida</th>
+                    <th class="text-center" style="width: 100px;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>@item.id_pasaje</td>
+                        <td>@item.fecha_compra.ToString("dd/MM/yyyy")</td>
+                        <td class="text-end">S/ @item.precio_pagado.ToString("0.00")</td>
+                        <td class="text-center">
+                            <span class="badge @(item.estado == "Confirmado" ? "bg-success" : item.estado == "Pendiente" ? "bg-warning text-dark" : "bg-danger")">
+                                @item.estado
+                            </span>
+                        </td>
+                        <td>@item.id_pasajero</td>
+                        <td>@item.nompasajero</td>
+                        <td>@item.id_vuelo</td>
+                        <td>@item.ruta</td>
+                        <td>@item.aerolinea</td>
+                        <td>@item.fecha_salida.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="text-center text-nowrap">
+                            <a asp-action="ActualizarPasaje" asp-route-id="@item.id_pasaje" class="btn btn-warning btn-sm">
+                                Actualizar
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mt-3">
+        <span class="text-muted small">
+            Mostrando página <strong>@Model.PaginaActual</strong> de <strong>@Model.TotalPaginas</strong> (@Model.TotalRegistros registros encontrados en total)
+        </span>
+
+        <nav aria-label="Navegación de páginas">
+            <ul class="pagination mb-0">
+                <li class="page-item @(!Model.TienePaginaAnterior ? "disabled" : "")">
+                    <a class="page-link" asp-action="ListadoPasajes" asp-route-pagina="@(Model.PaginaActual - 1)">Anterior</a>
+                </li>
+
+                @for (int i = 1; i <= Model.TotalPaginas; i++)
+                {
+                    <li class="page-item @(i == Model.PaginaActual ? "active" : "")">
+                        <a class="page-link" asp-action="ListadoPasajes" asp-route-pagina="@i">@i</a>
+                    </li>
+                }
+
+                <li class="page-item @(!Model.TienePaginaSiguiente ? "disabled" : "")">
+                    <a class="page-link" asp-action="ListadoPasajes" asp-route-pagina="@(Model.PaginaActual + 1)">Siguiente</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</div>
